@@ -12,7 +12,7 @@ namespace MinimalApi.Tests.Integration.Tests.Files
         {
             //Arrange 
             var expectedFileName = "RadEndpoints.jpg";
-            var expectedBytes = await GetFileBytes(@$"Features\Files\_common\{expectedFileName}");
+            var expectedBytes = await GetFileBytes(@$"Features/Files/_common/{expectedFileName}");
 
             //Act            
             var r = await f.Client.GetAsync<GetFileStreamEndpoint, GetFileStreamRequest>(new GetFileStreamRequest());

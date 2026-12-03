@@ -20,7 +20,7 @@ namespace MinimalApi.Features.Files.GetFileStream
 
             Response = new()
             {
-                Stream = GetFileStream(@$"Features\Files\_common\{fileName}"),
+                Stream = GetFileStream(@$"Features/Files/_common/{fileName}"),
                 ContentType = MediaTypeNames.Image.Jpeg,
                 FileDownloadName = fileName,
                 LastModified = DateTimeOffset.UtcNow
