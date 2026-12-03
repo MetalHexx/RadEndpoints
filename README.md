@@ -4,7 +4,7 @@ An API library bringing [REPR](https://www.apitemplatepack.com/docs/introduction
 RadEndpoints supports .NET 10 and .NET 11.
 
 ### OpenAPI Documentation
-RadEndpoints imposes no OpenAPI package on consumers. `WithDocument` is a thin wrapper over the Minimal API `WithTags` and `WithDescription` builder methods, so it works with the built-in ASP.NET Core OpenAPI generator (`Microsoft.AspNetCore.OpenApi`) and with whichever UI you choose. There is no Swagger/Swashbuckle dependency. The demo API uses the built-in generator with [Scalar](https://github.com/scalar/scalar):
+RadEndpoints imposes no OpenAPI package on consumers. `WithDocument` is a thin wrapper over the Minimal API `WithTags` and `WithDescription` builder methods, so it works with the built-in ASP.NET Core OpenAPI generator (`Microsoft.AspNetCore.OpenApi`) and with whichever UI you choose. There is no Swagger/Swashbuckle dependency. Add `Microsoft.AspNetCore.OpenApi` (and `Scalar.AspNetCore` if you want the UI) to your API project; RadEndpoints no longer pulls an OpenAPI package in transitively. The demo API uses the built-in generator with [Scalar](https://github.com/scalar/scalar):
 
 ```csharp
 builder.Services.AddRadEndpoints(typeof(Program));

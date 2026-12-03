@@ -1,4 +1,4 @@
-using MinimalApi.Features.ParameterTests.EmptyStringTests;
+﻿using MinimalApi.Features.ParameterTests.EmptyStringTests;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,9 +14,9 @@ namespace MinimalApi.Tests.Integration.Tests.ParameterTests
         };
 
         [Fact]
-        public async Task CustomJson_WithDefaultSerialization_ShouldWork()
+        public async Task CustomJson_WithStringEnumOptions_ShouldWork()
         {
-            // Test default serialization behavior (enums as strings)
+            // Test string-enum serialization behavior
             var request = new CustomJsonRequest
             {
                 Id = "test123",
