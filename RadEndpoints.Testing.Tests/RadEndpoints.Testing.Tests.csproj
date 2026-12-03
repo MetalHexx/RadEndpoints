@@ -17,12 +17,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RadEndpoints.Testing\RadEndpoints.Testing.csproj" />
-    <ProjectReference Include="..\RadEndpoints\RadEndpoints.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Using Include="Xunit" />
+  <ItemGroup Condition="'$(RadEndpointsSource)' != 'Package'">
+    <ProjectReference Include="..\RadEndpoints.Testing\RadEndpoints.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageReference Include="RadEndpoints.Testing" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RadEndpointsSource)' != 'Package'">
+    <ProjectReference Include="..\RadEndpoints\RadEndpoints.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageReference Include="RadEndpoints" />
   </ItemGroup>
 
 </Project>

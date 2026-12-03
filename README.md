@@ -611,3 +611,16 @@ dotnet add package RadEndpoints.Testing
 
 ### Credits
 - [FastEndpoints](https://fast-endpoints.com/) -- as many of the ideas from that project inspired this one.
+
+### Versioning and local packages
+RadEndpoints, RadEndpoints.Testing and RadEndpoints.Cli share one version, the single `<Version>` in `Directory.Build.props`. Tags carry no `v` prefix, and `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every package ships a `.snupkg` and SourceLink metadata.
+
+```
+node tools/version.mjs show                      # version, tag, whether the changelog dates it
+node tools/version.mjs check                     # version, projects and changelog agree
+node tools/version.mjs bump prerelease           # or an exact version; dates the [Unreleased] section
+node tools/version.mjs release-state --json      # is this version a release that still needs publishing?
+node --test "tools/**/*.test.mjs"                # tests for the tool
+```
+
+To prove the packages the way a consumer gets them, run `pwsh tools/verify-local-feed.ps1`. It packs all three packages into `artifacts/local-feed`, runs the reference API tests against them on net11 and net10, installs the CLI from that feed, scaffolds an endpoint into a fresh web project that must build clean, and runs the benchmark once. `pwsh build-local-packages.ps1` alone packs the three packages into `local-packages/` with a `<version>.local.<timestamp>` version. Build or test the reference API against packages instead of project references with `-p:RadEndpointsSource=Package -p:RadEndpointsPackageVersion=<version>`.

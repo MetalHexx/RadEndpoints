@@ -29,10 +29,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RadEndpoints\RadEndpoints.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="Features\Files\_common\RadEndpoints.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -40,6 +36,13 @@
 
   <ItemGroup>
     <Folder Include="Features\Forms\" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RadEndpointsSource)' != 'Package'">
+    <ProjectReference Include="..\RadEndpoints\RadEndpoints.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageReference Include="RadEndpoints" />
   </ItemGroup>
 
 </Project>

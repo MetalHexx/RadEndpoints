@@ -26,6 +26,12 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
 
+  <!-- Package mode (-p:RadEndpointsSource=Package -p:RadEndpointsPackageVersion=<v>) consumes the packed RadEndpoints packages instead of project references. -->
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageVersion Include="RadEndpoints" Version="$(RadEndpointsPackageVersion)" />
+    <PackageVersion Include="RadEndpoints.Testing" Version="$(RadEndpointsPackageVersion)" />
+  </ItemGroup>
+
   <!-- Set only by the one-time net10.0 verification run (-p:RadAspNetCoreVersion=10.x.y); ASP.NET-aligned packages only run on their own runtime. -->
   <ItemGroup Condition="'$(RadAspNetCoreVersion)' != ''">
     <PackageVersion Update="Microsoft.AspNetCore.Mvc.Testing" Version="$(RadAspNetCoreVersion)" />

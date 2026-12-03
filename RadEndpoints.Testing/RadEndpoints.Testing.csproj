@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
 	<IsPackable>true</IsPackable>
 	<PackageId>RadEndpoints.Testing</PackageId>
-	<Version>1.0.0</Version>
 	<Description>Make testing easier with RadEndpoints</Description>
 	<PackageTags>http, rest, rest-api, web-api, webapi, aspnet, aspnetcore, dotnet10, dotnet11, minimal-api, vertical-slice-architecture, repr-pattern</PackageTags>
 	<PackageReadmeFile>README.md</PackageReadmeFile>

@@ -19,11 +19,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MinimalApi\MinimalApi.csproj" />
-    <ProjectReference Include="..\RadEndpoints.Testing\RadEndpoints.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RadEndpointsSource)' != 'Package'">
+    <ProjectReference Include="..\RadEndpoints.Testing\RadEndpoints.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageReference Include="RadEndpoints.Testing" />
   </ItemGroup>
 
 </Project>

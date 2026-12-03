@@ -30,7 +30,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MinimalApi\MinimalApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RadEndpointsSource)' != 'Package'">
     <ProjectReference Include="..\RadEndpoints.Testing\RadEndpoints.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <PackageReference Include="RadEndpoints.Testing" />
   </ItemGroup>
 
 </Project>
