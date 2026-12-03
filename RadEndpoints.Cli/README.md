@@ -4,7 +4,8 @@ _The RadEndpoints CLI tool will help scaffold endpoints very rapidly with a sing
 ## Installing RadEndpoints CLI
 
 #### Installing from NuGet
-- **From the command line run:** `dotnet tool install -g RadEndpoints.Cli`
+- **From the command line run:** `dotnet tool install -g RadEndpoints.Cli --prerelease`
+- **Pass `--prerelease` (or an explicit `--version <v>`).** nuget.org still has an old, unlisted `1.0.0` of `RadEndpoints.Cli` (2024-04-29) that sorts above every `1.0.0-alpha.N`, so a plain `dotnet tool install` does not find the current alpha releases.
 
 
 #### Installing from Source

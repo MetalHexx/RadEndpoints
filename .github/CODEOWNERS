@@ -1,0 +1,8 @@
+/.github/ @MetalHexx
+/tools/ @MetalHexx
+/Directory.Build.props @MetalHexx
+/Directory.Packages.props @MetalHexx
+/global.json @MetalHexx
+/nuget.config @MetalHexx
+/CHANGELOG.md @MetalHexx
+/.config/ @MetalHexx

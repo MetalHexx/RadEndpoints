@@ -1,0 +1,229 @@
+# The file name and the `release` environment are part of the nuget.org trusted publishing policy; do not rename either.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        type: boolean
+        default: false
+        description: Build, pack and generate SBOMs only; publish nothing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Decides from the repository and nuget.org whether this commit is a release that still needs publishing.
+  # It holds no environment, so a merge that is not a release never waits for an approval.
+  decide:
+    name: decide
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.state.outputs.version }}
+      tag: ${{ steps.state.outputs.tag }}
+      dated: ${{ steps.state.outputs.dated }}
+      release: ${{ steps.state.outputs.release }}
+      rehearse: ${{ steps.state.outputs.rehearse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Decide
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          REHEARSE_INPUT: ${{ inputs.rehearse }}
+        run: |
+          set -euo pipefail
+          state=$(node tools/version.mjs release-state --json)
+          rehearse=false
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REHEARSE_INPUT" = "true" ]; then
+            rehearse=true
+          fi
+          {
+            echo "version=$(jq -r .version <<<"$state")"
+            echo "tag=$(jq -r .tag <<<"$state")"
+            echo "dated=$(jq -r .dated <<<"$state")"
+            echo "release=$(jq -r .release <<<"$state")"
+            echo "rehearse=$rehearse"
+          } >> "$GITHUB_OUTPUT"
+          reason=$(jq -r .reason <<<"$state")
+          echo "$reason (rehearse: $rehearse)"
+          echo "$reason (rehearse: $rehearse)" >> "$GITHUB_STEP_SUMMARY"
+
+  # Builds, tests and packs the commit, and uploads packages, SBOMs and release notes as one artifact. Publishes nothing.
+  build:
+    name: build
+    needs: decide
+    if: github.ref == 'refs/heads/main' && (needs.decide.outputs.release == 'true' || needs.decide.outputs.rehearse == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.decide.outputs.version }}
+      TAG: ${{ needs.decide.outputs.tag }}
+      DATED: ${{ needs.decide.outputs.dated }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # An undated version only gets here as a rehearsal, so it cannot be checked as a release.
+      - name: Check the version
+        run: |
+          if [ "$DATED" = "true" ]; then
+            node tools/version.mjs check --release --tag "$TAG"
+          else
+            node tools/version.mjs check
+          fi
+
+      - name: Restore
+        run: dotnet restore MinimalApiPoc.sln --locked-mode
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      # Named explicitly: the solution also holds RadEndpoints.Tests.Performance, which runs a full BenchmarkDotNet job.
+      - name: Test
+        run: |
+          dotnet test MinimalApi.Tests.Unit -c Release --no-build
+          dotnet test MinimalApi.Tests.Integration -c Release --no-build
+          dotnet test RadEndpoints.Testing.Tests -c Release --no-build
+          dotnet test RadEndpoints.Cli.Tests -c Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet pack -c Release --no-build -o artifacts/packages
+          packages=$(find artifacts/packages -maxdepth 1 -name '*.nupkg' | wc -l)
+          symbols=$(find artifacts/packages -maxdepth 1 -name '*.snupkg' | wc -l)
+          if [ "$packages" -ne 3 ] || [ "$symbols" -ne 3 ]; then
+            echo "::error::expected 3 .nupkg and 3 .snupkg files, found $packages and $symbols"
+            exit 1
+          fi
+
+      - name: SBOMs
+        run: |
+          dotnet tool restore
+          mkdir -p artifacts/sbom
+          for id in RadEndpoints RadEndpoints.Testing RadEndpoints.Cli; do
+            dotnet cyclonedx "$id/$id.csproj" -o artifacts/sbom -fn "$id.$VERSION.sbom.cdx.json" -F Json -sn "$id" -sv "$VERSION" -dpr
+          done
+
+      - name: Release notes
+        run: |
+          mkdir -p artifacts/release
+          if [ "$DATED" = "true" ]; then
+            node tools/version.mjs notes "$VERSION" > artifacts/release/NOTES.md
+          else
+            node tools/version.mjs notes --unreleased > artifacts/release/NOTES.md
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ needs.decide.outputs.version }}
+          path: artifacts/
+          if-no-files-found: error
+
+  # The only job with write access, behind the `release` environment's approval. It runs only for a real release.
+  # To finish a half-done release, use "Re-run failed jobs" on the original run: that keeps this commit's SHA.
+  publish:
+    name: publish
+    needs: [decide, build]
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.release == 'true' && needs.decide.outputs.rehearse != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.decide.outputs.version }}
+      TAG: ${{ needs.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # By name: without one, v4+ extracts into artifacts/<artifact-name>/.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ needs.decide.outputs.version }}
+          path: artifacts
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: artifacts/packages/*.nupkg
+
+      # Before the tag, so a trusted publishing failure stops the run before a tag is used up.
+      - name: Log in to nuget.org
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: metalhexx
+
+      - name: Tag the release commit
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            at=$(git rev-list -n 1 "refs/tags/$TAG")
+            if [ "$at" != "$GITHUB_SHA" ]; then
+              echo "::error::$TAG already exists at $at, not at $GITHUB_SHA"
+              exit 1
+            fi
+          else
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          dotnet nuget push artifacts/packages/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          dotnet nuget push artifacts/packages/*.snupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+
+      - name: Publish the GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/sbom/*.sbom.cdx.json --clobber
+          else
+            flags=()
+            if [[ "$VERSION" == *-* ]]; then
+              flags+=(--prerelease)
+            fi
+            gh release create "$TAG" artifacts/sbom/*.sbom.cdx.json \
+              --title "RadEndpoints $VERSION" \
+              --notes-file artifacts/release/NOTES.md \
+              --verify-tag \
+              "${flags[@]}"
+          fi

@@ -14,6 +14,11 @@ History before this file is on [GitHub Releases](https://github.com/MetalHexx/Ra
 - Symbol packages (`.snupkg`) and SourceLink repository metadata for all three packages, so debuggers can step into library source.
 - The CLI refuses unsafe input: invalid identifiers and namespaces, and paths that escape the output folder, are rejected with a clear error and a non-zero exit code.
 - The CLI never overwrites an existing endpoint file or saved definitions file.
+- One merge releases a dated version: the release workflow builds, tests and packs it, publishes all three packages to nuget.org through trusted publishing (no API key is stored), tags the commit and creates the GitHub Release. See `RELEASING.md`.
+- Build provenance attestations for the packages, and a CycloneDX SBOM for each package on the GitHub Release.
+- CI builds, tests and packs every change, and reviews the dependencies of every pull request.
+- CodeQL scanning of the C# code and the GitHub Actions workflows, and Dependabot updates for NuGet packages, GitHub Actions and the .NET SDK.
+- `SECURITY.md`: vulnerabilities are reported privately through GitHub.
 
 ### Changed
 
@@ -31,3 +36,4 @@ History before this file is on [GitHub Releases](https://github.com/MetalHexx/Ra
 
 - Dependency vulnerability auditing (NuGet Audit) now fails the build on known advisories.
 - A missing validator no longer exposes internal type names in responses.
+- Every GitHub Action is pinned to a full commit SHA, and workflows run with read-only permissions except the publish job.

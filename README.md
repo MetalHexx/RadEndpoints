@@ -624,3 +624,5 @@ node --test "tools/**/*.test.mjs"                # tests for the tool
 ```
 
 To prove the packages the way a consumer gets them, run `pwsh tools/verify-local-feed.ps1`. It packs all three packages into `artifacts/local-feed`, runs the reference API tests against them on net11 and net10, installs the CLI from that feed, scaffolds an endpoint into a fresh web project that must build clean, and runs the benchmark once. `pwsh build-local-packages.ps1` alone packs the three packages into `local-packages/` with a `<version>.local.<timestamp>` version. Build or test the reference API against packages instead of project references with `-p:RadEndpointsSource=Package -p:RadEndpointsPackageVersion=<version>`.
+
+How a release is made is in [RELEASING.md](RELEASING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

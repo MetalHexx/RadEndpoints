@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The names of the two jobs below are required status checks in .github/settings/ruleset-main.json.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Version check
+        run: node tools/version.mjs check
+
+      - name: Tool tests
+        run: node --test "tools/**/*.test.mjs"
+
+      - name: Restore
+        run: dotnet restore MinimalApiPoc.sln --locked-mode
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      # Named explicitly: the solution also holds RadEndpoints.Tests.Performance, which runs a full BenchmarkDotNet job.
+      - name: Test
+        run: |
+          dotnet test MinimalApi.Tests.Unit -c Release --no-build
+          dotnet test MinimalApi.Tests.Integration -c Release --no-build
+          dotnet test RadEndpoints.Testing.Tests -c Release --no-build
+          dotnet test RadEndpoints.Cli.Tests -c Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet pack -c Release --no-build -o artifacts/packages
+          packages=$(find artifacts/packages -maxdepth 1 -name '*.nupkg' | wc -l)
+          symbols=$(find artifacts/packages -maxdepth 1 -name '*.snupkg' | wc -l)
+          if [ "$packages" -ne 3 ] || [ "$symbols" -ne 3 ]; then
+            echo "::error::expected 3 .nupkg and 3 .snupkg files, found $packages and $symbols"
+            exit 1
+          fi
+
+      - name: SBOMs
+        run: |
+          version=$(node tools/version.mjs show --json | jq -r .version)
+          dotnet tool restore
+          mkdir -p artifacts/sbom
+          for id in RadEndpoints RadEndpoints.Testing RadEndpoints.Cli; do
+            dotnet cyclonedx "$id/$id.csproj" -o artifacts/sbom -fn "$id.$version.sbom.cdx.json" -F Json -sn "$id" -sv "$version" -dpr
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-output
+          path: artifacts/
+          retention-days: 7
+          if-no-files-found: error
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
