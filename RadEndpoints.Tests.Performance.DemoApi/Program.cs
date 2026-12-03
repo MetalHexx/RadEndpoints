@@ -7,11 +7,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddRadEndpoints(typeof(DummyRadEndpoint));
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 app.MapControllers();
 app.MapRadEndpoints();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 // This endpoint has some unnecessary parameters to equalize it with the implementation of RadEndpoints.
 // Even though extremely small, additional parameters do add a small bit of overhead, so this is done to

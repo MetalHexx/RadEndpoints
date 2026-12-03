@@ -6,7 +6,7 @@ namespace MinimalApi.Tests.Integration.Tests.Example
     public class GetExampleEndpointTests(RadEndpointFixture f)
     {
         [Fact]
-        public async void When_RequestValid_ReturnsSuccess()
+        public async Task When_RequestValid_ReturnsSuccess()
         {
             //Act            
             var r = await f.Client.GetAsync<GetExampleEndpoint, GetExampleRequest, GetExampleResponse>(new()
@@ -23,7 +23,7 @@ namespace MinimalApi.Tests.Integration.Tests.Example
         }
 
         [Fact]
-        public async void Given_ExampleNonExistant_ReturnsProblem()
+        public async Task Given_ExampleNonExistant_ReturnsProblem()
         {
             //Act            
             var r = await f.Client.GetAsync<GetExampleEndpoint, GetExampleRequest, ProblemDetails>(new()
@@ -37,7 +37,7 @@ namespace MinimalApi.Tests.Integration.Tests.Example
                 .WithMessage("Example not found");
         }
         [Fact]
-        public async void When_IdInvalid_ReturnsProblem()
+        public async Task When_IdInvalid_ReturnsProblem()
         {
             //Act            
             var r = await f.Client.GetAsync<GetExampleEndpoint, GetExampleRequest, ValidationProblemDetails>(new()

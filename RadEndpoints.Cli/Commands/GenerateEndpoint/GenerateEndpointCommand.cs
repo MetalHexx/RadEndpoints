@@ -6,7 +6,7 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
 {
     public sealed class GenerateEndpointCommand : Command<GenerateEndpointSettings>
     {
-        public override int Execute(CommandContext context, GenerateEndpointSettings settings)
+        public override int Execute(CommandContext context, GenerateEndpointSettings settings, CancellationToken cancellationToken)
         {            
             if(File.Exists(settings.ImportPath))
             {

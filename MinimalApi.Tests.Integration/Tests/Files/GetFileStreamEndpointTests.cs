@@ -8,7 +8,7 @@ namespace MinimalApi.Tests.Integration.Tests.Files
     public class GetFileStreamEndpointTests(RadEndpointFixture f)
     {
         [Fact]
-        public async void When_Called_ReturnsFile()
+        public async Task When_Called_ReturnsFile()
         {
             //Arrange 
             var expectedFileName = "RadEndpoints.jpg";
