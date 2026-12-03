@@ -326,7 +326,8 @@
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": "[1.23.0, )",
           "OneOf": "[3.0.271, )",
-          "RadEndpoints": "[1.0.0, )"
+          "RadEndpoints": "[1.0.0, )",
+          "Scalar.AspNetCore": "[3.4.1, )"
         }
       },
       "radendpoints": {
@@ -399,6 +400,12 @@
         "requested": "[3.0.271, )",
         "resolved": "3.0.271",
         "contentHash": "pqpqeK8xQGggExhr4tesVgJkjdn+9HQAO0QgrYV2hFjE3y90okzk1kQMntMiUOGfV7FrCUfKPaVvPBD4IANqKg=="
+      },
+      "Scalar.AspNetCore": {
+        "type": "CentralTransitive",
+        "requested": "[3.4.1, )",
+        "resolved": "3.4.1",
+        "contentHash": "D8pS1rZLircdlfpaA5YodQWrLTBpagk757Yhzsql1hGqXUUhMHEr7eWeRF/Ox9FjBE1BrsrdKTIT+43fmhFoUA=="
       }
     }
   }

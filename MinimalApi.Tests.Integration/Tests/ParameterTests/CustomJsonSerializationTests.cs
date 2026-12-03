@@ -7,10 +7,16 @@ namespace MinimalApi.Tests.Integration.Tests.ParameterTests
     [Collection("Endpoint")]
     public class CustomJsonSerializationTests(RadEndpointFixture f)
     {
+        // The API serializes enums as strings (see ApiDocStartupExtensions), so response deserialization must accept them.
+        private static JsonSerializerOptions StringEnumOptions() => new(JsonSerializerDefaults.Web)
+        {
+            Converters = { new JsonStringEnumConverter() }
+        };
+
         [Fact]
         public async Task CustomJson_WithDefaultSerialization_ShouldWork()
         {
-            // Test default serialization behavior (enums as numbers)
+            // Test default serialization behavior (enums as strings)
             var request = new CustomJsonRequest
             {
                 Id = "test123",
@@ -23,7 +29,9 @@ namespace MinimalApi.Tests.Integration.Tests.ParameterTests
                 }
             };
 
-            var response = await f.Client.PostAsync<CustomJsonEndpoint, CustomJsonRequest, CustomJsonResponse>(request);
+            var options = new RadHttpClientOptions { JsonSerializerOptions = StringEnumOptions() };
+
+            var response = await f.Client.PostAsync<CustomJsonEndpoint, CustomJsonRequest, CustomJsonResponse>(request, options);
 
             response.Should().BeSuccessful<CustomJsonResponse>()
                 .WithStatusCode(HttpStatusCode.OK);
@@ -40,6 +48,7 @@ namespace MinimalApi.Tests.Integration.Tests.ParameterTests
             // Test that custom headers work with JSON requests
             var options = new RadHttpClientOptions
             {
+                JsonSerializerOptions = StringEnumOptions(),
                 Headers = new HeaderDictionary
                 {
                     { "X-Test-Header", "CustomJsonTest" },
@@ -111,7 +120,8 @@ namespace MinimalApi.Tests.Integration.Tests.ParameterTests
         {
             var jsonOptions = new JsonSerializerOptions
             {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                Converters = { new JsonStringEnumConverter() }
             };
 
             var options = new RadHttpClientOptions

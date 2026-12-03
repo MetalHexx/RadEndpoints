@@ -1,7 +1,7 @@
 # RadEndpoints Project - Copilot Instructions
 
 ## Project Overview
-RadEndpoints is a lightweight .NET 8.0 API library that brings REPR (Request-Endpoint-Response) style endpoint classes to ASP.NET Core Minimal APIs. The library embraces vertical slice architecture, making it easy to rapidly scaffold API endpoints with built-in validation, mapping, and testing support.
+RadEndpoints is a lightweight API library for .NET 10 and .NET 11 that brings REPR (Request-Endpoint-Response) style endpoint classes to ASP.NET Core Minimal APIs. The library embraces vertical slice architecture, making it easy to rapidly scaffold API endpoints with built-in validation, mapping, and testing support.
 
 **Key Philosophy:**
 - Lightweight and easy to work with or without
@@ -162,7 +162,8 @@ dotnet build MinimalApiPoc.sln
 ```powershell
 cd MinimalApi
 dotnet run
-# Swagger available at: https://localhost:{port}/swagger
+# Scalar UI available at: http://localhost:5039/scalar (Development only)
+# OpenAPI document at: /openapi/v1.json (Development only)
 ```
 
 **Run Tests:**
@@ -180,7 +181,8 @@ dotnet test --filter FullyQualifiedName~Unit  # Unit tests only
 
 ### Working with Dependencies
 - **FluentValidation** - Used for request validation
-- **Microsoft.AspNetCore.OpenApi** - OpenAPI/Swagger support
+- **Microsoft.AspNetCore.OpenApi** - Built-in OpenAPI document generation (the library itself imposes no OpenAPI package on consumers; no Swagger/Swashbuckle)
+- **Scalar.AspNetCore** - API reference UI used by the demo API (see `MinimalApi/Startup/ApiDocStartupExtensions.cs`)
 - **NSubstitute** - Mocking framework for tests
 - **FluentAssertions** - Fluent assertion library for tests
 - **xUnit** - Test framework
@@ -210,6 +212,8 @@ public override void Configure()
         .WithDocument(tag: "Resources", desc: "Get resource by ID");
 }
 ```
+
+`WithDocument` applies `WithTags` and `WithDescription`, which the built-in OpenAPI generator (`AddOpenApi()` / `MapOpenApi()`) emits as the operation's `tags` and `description`.
 
 ### Handling Responses
 ```csharp

@@ -1,6 +1,27 @@
 # RadEndpoints
 An API library bringing [REPR](https://www.apitemplatepack.com/docs/introduction/repr-pattern/)-style endpoint classes to .NET [Minimal API](https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api?view=aspnetcore-8.0&tabs=visual-studio).
 
+RadEndpoints supports .NET 10 and .NET 11.
+
+### OpenAPI Documentation
+RadEndpoints imposes no OpenAPI package on consumers. `WithDocument` is a thin wrapper over the Minimal API `WithTags` and `WithDescription` builder methods, so it works with the built-in ASP.NET Core OpenAPI generator (`Microsoft.AspNetCore.OpenApi`) and with whichever UI you choose. There is no Swagger/Swashbuckle dependency. The demo API uses the built-in generator with [Scalar](https://github.com/scalar/scalar):
+
+```csharp
+builder.Services.AddRadEndpoints(typeof(Program));
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+app.MapRadEndpoints();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();                // /openapi/v1.json
+    app.MapScalarApiReference();     // /scalar  (Scalar.AspNetCore package)
+}
+```
+
+The tag and description passed to `WithDocument(tag: "Sample", desc: "Get Sample by ID")` appear on the operation in the generated document.
+
 ### Library Goals
 _Should be:_
 - Lightweight -- and easy to work with or without.
