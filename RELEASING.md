@@ -10,6 +10,20 @@ RadEndpoints, RadEndpoints.Testing and RadEndpoints.Cli share one version and re
 
 The run publishes the three packages with symbols, attests the packages' build provenance, tags the commit with the bare version (no `v`), and attaches one CycloneDX SBOM per package to the GitHub Release.
 
+## First release: after the merge
+
+The `1.0.0-alpha.22` bump is already in the final pull request. Its merge starts the first real release:
+
+1. Mark the final pull request ready and merge it with a merge commit once `build` and `dependency-review` are green. Evidence: the pull request shows as merged by a merge commit, with both checks passing.
+2. The `release` run shows `decide` with `release:true` and waits for approval. The owner approves the `release` deployment. Evidence: the `decide` job output is `release:true`, and the run proceeds after the approval.
+3. Afterwards check each of the following:
+   - The tag `1.0.0-alpha.22` sits on the merge commit. Evidence: `git rev-parse 1.0.0-alpha.22^{commit}` matches the merge commit.
+   - The GitHub Release "RadEndpoints 1.0.0-alpha.22" is a pre-release with the three CycloneDX SBOMs and the changelog notes attached.
+   - `gh attestation verify <nupkg> -R MetalHexx/RadEndpoints` passes for each `.nupkg` in the run's `release-1.0.0-alpha.22` artifact, fetched with `gh run download`. Never verify the copy downloaded from nuget.org: its repository signature (`.signature.p7s`) changes the file hash, so verification fails even when the release is fine.
+   - All three packages, and their symbol packages, show `1.0.0-alpha.22` on nuget.org.
+   - A fresh `dotnet add package RadEndpoints --version 1.0.0-alpha.22` restores.
+4. If a step fails partway, open the same run and choose **Re-run failed jobs**. Do not start a new run.
+
 ## Rehearsing
 
 `gh workflow run release.yml -f rehearse=true` builds, tests, packs and generates SBOMs on `main` and publishes nothing. It never waits for an approval.
