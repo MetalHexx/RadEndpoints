@@ -1,8 +1,8 @@
-﻿using RadEndpoints;
+using RadEndpoints;
 
 namespace {1}.{0}
 {
-    public class {0}Endpoint : RadEndpoint<{0}Request, {0}Response, {0}Mapper>
+    public class {0}Endpoint : RadEndpoint<{0}Request, {0}Response{6}>
     {
         public override void Configure()
         {
@@ -12,10 +12,11 @@ namespace {1}.{0}
                 .WithDocument(tag: "{4}", desc: "{5}");
         }
 
-        public override async Task Handle({0}Request r, CancellationToken ct)
+        public override Task Handle({0}Request r, CancellationToken ct)
         {
             Response = new();
             Send();
+            return Task.CompletedTask;
         }
     }
 }

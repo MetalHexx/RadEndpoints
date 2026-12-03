@@ -8,7 +8,6 @@
 	<IsPackable>true</IsPackable>
 	<PackAsTool>true</PackAsTool>
 	<ToolCommandName>rad</ToolCommandName>
-	<PackageOutputPath>./nupkg</PackageOutputPath>
 	<Version>1.0.0</Version>
 	<Description>A dotnet cli tool for RadEndpoints to rapidly create new projects, endpoints and more.</Description>
 	<PackageTags>http, rest, rest-api, web-api, webapi, aspnet, aspnetcore, dotnet10, dotnet11, minimal-api, vertical-slice-architecture, repr-pattern, cli</PackageTags>
@@ -22,7 +21,10 @@
    </ItemGroup>
 	
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" />
+    <InternalsVisibleTo Include="RadEndpoints.Cli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Spectre.Console" />
     <PackageReference Include="Spectre.Console.Cli" />
   </ItemGroup>
@@ -36,8 +38,7 @@
     </None>
 	  <Content Include="Templates\*.txt">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		  <Pack>true</Pack>
-		  <PackagePath>content\;contentFiles\any\any\Templates\</PackagePath>
+		  <Pack>false</Pack>
 	  </Content>
   </ItemGroup>
 </Project>

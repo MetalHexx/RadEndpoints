@@ -3,5 +3,5 @@
 namespace RadEndpoints.Cli.Fonts;
 internal static class FontConstants
 {
-    public static string FontPath => @"Fonts\Contessa.flf".GetAssemblyRootedPath();
+    public static string FontPath => Path.Combine("Fonts", "Contessa.flf").GetAssemblyRootedPath();
 }
