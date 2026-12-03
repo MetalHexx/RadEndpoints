@@ -1,6 +1,6 @@
 # Releasing
 
-RadEndpoints, RadEndpoints.Testing and RadEndpoints.Cli share one version and release together. A release is one merge to `main`: the `release` workflow builds, tests and packs the commit, then publishes to nuget.org through trusted publishing (no API key exists), tags the commit and creates the GitHub Release with the SBOMs. Tags are created only by that workflow; the `release-tags` ruleset blocks everyone else.
+RadEndpoints, RadEndpoints.Testing and RadEndpoints.Cli share one version and release together. A release is one merge to `main`: the `release` workflow builds, tests and packs the commit, then publishes to nuget.org through trusted publishing (no API key exists), tags the commit and creates the GitHub Release with the SBOMs. Tags are created by that workflow. The `release-tags` ruleset makes every tag immutable (no update or delete, and no bypass), but it does not restrict who may create one; see the tracked exception in `.github/settings/README.md`.
 
 ## Releasing
 

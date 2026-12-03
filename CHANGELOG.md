@@ -34,11 +34,10 @@ History before this file is on [GitHub Releases](https://github.com/MetalHexx/Ra
 - **Breaking:** `net8.0` is no longer a target; applications must run on .NET 10 or .NET 11.
 - The `Microsoft.AspNetCore.OpenApi` dependency and `WithOpenApi()`. `WithDocument` remains and works with the built-in ASP.NET Core OpenAPI generator. Add `Microsoft.AspNetCore.OpenApi` to your own API project if you want it.
 - `RadEndpoints.Testing` no longer depends on `xunit.extensibility.core`.
-- The Swashbuckle/Swagger dependency and the Newtonsoft.Json dependency of the CLI.
+- The CLI no longer depends on Newtonsoft.Json.
 
 ### Security
 
 - Dependency vulnerability auditing (NuGet Audit) now fails the build on known advisories.
 - A missing validator no longer exposes internal type names in responses.
-- Every GitHub Action is pinned to a full commit SHA, and workflows run with read-only permissions except the publish job.
-
+- Every GitHub Action is pinned to a full commit SHA, and workflows run with read-only permissions, except the publish job and the CodeQL job's `security-events: write` for uploading results.
