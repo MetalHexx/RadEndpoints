@@ -128,6 +128,8 @@ public sealed class EndpointGeneratorTests : IDisposable
     [InlineData("Entity", "Bad-Entity")]
     [InlineData("Path", "widgets")]
     [InlineData("Verb", "Trace")]
+    [InlineData("Verb", "3")]
+    [InlineData("Verb", " Get")]
     public void Generate_InvalidValue_IsRejectedBeforeWriting(string property, string value)
     {
         var result = _generator.Generate(Definition(s =>

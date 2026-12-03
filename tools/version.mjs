@@ -15,6 +15,7 @@ import {
   newestDated,
   nextVersion,
   parseLsRemoteTag,
+  parseReleaseView,
   parseSemver,
   readPropsVersion,
   releaseChangelog,
@@ -152,12 +153,8 @@ function remoteTag(tag) {
 
 function releaseAssets(tag) {
   const view = run('gh', ['release', 'view', tag, '--json', 'assets']);
-  if (view.error || view.status !== 0) return { releaseExists: false, releaseAssets: [] };
-  try {
-    return { releaseExists: true, releaseAssets: (JSON.parse(view.stdout).assets ?? []).map((a) => a.name) };
-  } catch {
-    return { releaseExists: false, releaseAssets: [] };
-  }
+  const assets = parseReleaseView(view);
+  return { releaseExists: assets !== null, releaseAssets: assets ?? [] };
 }
 
 async function onNuGet(id, version) {

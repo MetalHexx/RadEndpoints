@@ -1,5 +1,6 @@
 using RadEndpoints.Cli.Commands.GenerateEndpoint;
 using RadEndpoints.Cli.Helpers;
+using System.Text;
 using System.Text.Json;
 
 namespace RadEndpoints.Cli.Generation;
@@ -60,7 +61,7 @@ internal sealed class EndpointGenerator(string outputRoot, string templateRoot)
             Directory.CreateDirectory(OutputPathGuard.Resolve(outputRoot, name));
             foreach (var (path, content) in files)
             {
-                File.WriteAllText(path, content);
+                WriteNewFile(path, content);
             }
             return new(true, [.. files.Keys], []);
         }
@@ -91,13 +92,21 @@ internal sealed class EndpointGenerator(string outputRoot, string templateRoot)
             {
                 return GenerationResult.Failure($"File already exists and was left unchanged: {path}");
             }
-            File.WriteAllText(path, JsonSerializer.Serialize(definitions, DefinitionJsonOptions));
+            WriteNewFile(path, JsonSerializer.Serialize(definitions, DefinitionJsonOptions));
             return new(true, [path], []);
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
         {
             return GenerationResult.Failure(ex.Message);
         }
+    }
+
+    /// <summary>Creates the file and fails with an <see cref="IOException"/> if it already exists, so the OS enforces no-overwrite.</summary>
+    private static void WriteNewFile(string path, string content)
+    {
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        writer.Write(content);
     }
 
     private string RenderEndpoint(GenerateEndpointSettings s) =>

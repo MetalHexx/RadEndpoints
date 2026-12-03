@@ -15,7 +15,7 @@ The run publishes the three packages with symbols, attests the packages' build p
 The `1.0.0-alpha.22` bump is already in the final pull request. Its merge starts the first real release:
 
 1. Mark the final pull request ready and merge it with a merge commit once `build` and `dependency-review` are green. Evidence: the pull request shows as merged by a merge commit, with both checks passing.
-2. The `release` run shows `decide` with `release:true` and waits for approval. The owner approves the `release` deployment. Evidence: the `decide` job output is `release:true`, and the run proceeds after the approval.
+2. The `release` run shows `decide` with `release:true` and waits for approval. Before approving, the owner signs in at nuget.org, opens Trusted Publishing and confirms the policy "RadEndpoints release (GitHub Actions)" is Active for `MetalHexx/RadEndpoints`, workflow `release.yml`, environment `release`, covering `RadEndpoints`, `RadEndpoints.Testing` and `RadEndpoints.Cli`. Then the owner approves the `release` deployment. Evidence: the `decide` job output is `release:true`, and the run proceeds after the approval.
 3. Afterwards check each of the following:
    - The tag `1.0.0-alpha.22` sits on the merge commit. Evidence: `git rev-parse 1.0.0-alpha.22^{commit}` matches the merge commit.
    - The GitHub Release "RadEndpoints 1.0.0-alpha.22" is a pre-release with the three CycloneDX SBOMs and the changelog notes attached.
@@ -23,6 +23,13 @@ The `1.0.0-alpha.22` bump is already in the final pull request. Its merge starts
    - All three packages, and their symbol packages, show `1.0.0-alpha.22` on nuget.org.
    - A fresh `dotnet add package RadEndpoints --version 1.0.0-alpha.22` restores.
 4. If a step fails partway, open the same run and choose **Re-run failed jobs**. Do not start a new run.
+
+## Pinned on purpose
+
+Two test packages are deliberately not at their newest major version. Dependabot is told to skip the FluentAssertions major bump; see the comments in `Directory.Packages.props`.
+
+- **FluentAssertions stays on 6.12.x.** 8.x appears to carry commercial license terms, and the public assertions of `RadEndpoints.Testing` extend 6.x types.
+- **xunit stays on the latest v2.** Moving to xunit v3 is a separate migration, so `dotnet list package --deprecated` reporting xunit as legacy is expected.
 
 ## Rehearsing
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   PACKAGE_IDS,
+  VersionError,
   changelogEntries,
   checkRepo,
   compareSemver,
@@ -9,6 +10,7 @@ import {
   incrementPrerelease,
   nextVersion,
   parseLsRemoteTag,
+  parseReleaseView,
   parseSemver,
   readPropsVersion,
   releaseChangelog,
@@ -187,6 +189,24 @@ describe('parseLsRemoteTag', () => {
   it('prefers the peeled commit of an annotated tag and ignores other tags', () => {
     const out = 'tag1\trefs/tags/1.0.0\nbbb\trefs/tags/1.0.0^{}\nccc\trefs/tags/1.0.0-rc.1\n';
     assert.deepEqual(parseLsRemoteTag(out, '1.0.0'), { tagExists: true, tagCommit: 'bbb' });
+  });
+});
+
+describe('parseReleaseView', () => {
+  const ok = (assets) => ({ status: 0, stdout: JSON.stringify({ assets }), stderr: '' });
+
+  it('returns the asset names of an existing release', () => {
+    assert.deepEqual(parseReleaseView(ok([{ name: 'a.json' }, { name: 'b.json' }])), ['a.json', 'b.json']);
+  });
+
+  it('reads a release that does not exist as absent', () => {
+    assert.equal(parseReleaseView({ status: 1, stdout: '', stderr: 'release not found\n' }), null);
+  });
+
+  it('throws on any other gh failure instead of reading it as no release', () => {
+    assert.throws(() => parseReleaseView({ status: 1, stdout: '', stderr: 'HTTP 403: API rate limit exceeded' }), VersionError);
+    assert.throws(() => parseReleaseView({ error: new Error('spawn gh ENOENT') }), VersionError);
+    assert.throws(() => parseReleaseView({ status: 0, stdout: 'not json', stderr: '' }), VersionError);
   });
 });
 

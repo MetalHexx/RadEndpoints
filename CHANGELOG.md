@@ -28,6 +28,12 @@ History before this file is on [GitHub Releases](https://github.com/MetalHexx/Ra
 - **Breaking:** A request type with no registered validator now returns a generic 500 response titled "An unexpected error occurred." and logs the request type and route, instead of leaking type names to the caller.
 - The CLI shares the library packages' version number: all three ship the same version.
 - The CLI reads and writes its definitions files with `System.Text.Json` instead of Newtonsoft.Json.
+- `RadEndpoints.Testing` now depends on NSubstitute 6.x; projects that pin NSubstitute 5 must move to 6.
+- The CLI no longer normalizes the casing of `--tag` and `--entity`: both are used exactly as given.
+
+### Fixed
+
+- Mapping endpoints from more than one host in the same process (for example parallel `WebApplicationFactory` test hosts) is now thread-safe. It could previously throw `InvalidOperationException` from the route cache.
 
 ### Removed
 

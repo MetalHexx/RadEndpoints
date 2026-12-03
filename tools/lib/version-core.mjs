@@ -244,6 +244,23 @@ export function parseLsRemoteTag(output, tag) {
 }
 
 /**
+ * Interprets a `gh release view <tag> --json assets` result (`{ error, status, stdout, stderr }`): the asset names, or
+ * null when the release does not exist. Any other failure (auth, rate limit, network) throws instead of reading as "no release".
+ */
+export function parseReleaseView({ error, status, stdout, stderr }) {
+  if (error) throw new VersionError(`cannot run gh: ${error.message}`);
+  if (status !== 0) {
+    if (/release not found/i.test(stderr ?? '')) return null;
+    throw new VersionError(`cannot read the GitHub Release: ${(stderr ?? '').trim() || `exit code ${status}`}`);
+  }
+  try {
+    return (JSON.parse(stdout).assets ?? []).map((a) => a.name);
+  } catch {
+    throw new VersionError('cannot read the GitHub Release: gh returned unparseable output');
+  }
+}
+
+/**
  * The release decision. `facts`: `{ version, dated, tagExists, releaseAssets, packagesOnNuGet }`.
  * A release is needed exactly when the version is dated and it is not already fully released, meaning
  * the tag exists, the GitHub Release carries all three SBOMs, and all three packages are on NuGet.
