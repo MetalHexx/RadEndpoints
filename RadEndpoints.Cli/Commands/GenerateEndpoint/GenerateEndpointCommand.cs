@@ -1,4 +1,5 @@
-﻿using RadEndpoints.Cli.Helpers;
+﻿using RadEndpoints.Cli.Generation;
+using RadEndpoints.Cli.Helpers;
 using Spectre.Console.Cli;
 using System.Text.Json;
 
@@ -6,41 +7,56 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
 {
     public sealed class GenerateEndpointCommand : Command<GenerateEndpointSettings>
     {
-        public override int Execute(CommandContext context, GenerateEndpointSettings settings)
-        {            
-            if(File.Exists(settings.ImportPath))
+        public override int Execute(CommandContext context, GenerateEndpointSettings settings, CancellationToken cancellationToken)
+        {
+            var generator = new EndpointGenerator(
+                outputRoot: Directory.GetCurrentDirectory(),
+                templateRoot: System.IO.Path.Combine(AppContext.BaseDirectory, "Templates"));
+
+            if (!string.IsNullOrEmpty(settings.ImportPath))
             {
-                DoBulkImport(settings.ImportPath);
+                var exitCode = DoBulkImport(generator, settings.ImportPath);
                 AnsiConsole.WriteLine();
-                return 0;
+                return exitCode;
             }
             if (settings.QuickMode) 
             {
-                DoQuickMode(settings);
-                return 0;
+                return DoQuickMode(generator, settings);
             }
             RadHelper.WriteTitle("Endpoint Generator");
             AnsiConsole.WriteLine();
 
+            var failed = false;
             List<GenerateEndpointSettings> generatedFileSettings = [];
             do
             {
                 RunWizard(settings);
-                CreateEndpointFiles(settings);
+                var result = generator.Generate(settings);
                 AnsiConsole.WriteLine();
-                RadHelper.WriteTitle("Code Generated");
-                RenderFileTable(settings);
 
-                generatedFileSettings.Add(settings.Clone());
+                if (result.Success)
+                {
+                    RadHelper.WriteTitle("Code Generated");
+                    RenderFileTable(settings);
+                    generatedFileSettings.Add(settings.Clone());
+                }
+                else
+                {
+                    failed = true;
+                    WriteErrors(result.Errors);
+                }
 
             } while (ShouldCreateAnother(settings));
 
-            MaybeDumpSettings(generatedFileSettings);
+            if (generatedFileSettings.Count > 0 && !MaybeDumpSettings(generator, generatedFileSettings))
+            {
+                failed = true;
+            }
             AnsiConsole.WriteLine();
-            return 0;
+            return failed ? 1 : 0;
         }
 
-        private void DoQuickMode(GenerateEndpointSettings s) 
+        private static int DoQuickMode(EndpointGenerator generator, GenerateEndpointSettings s) 
         {   
             s.ResourceName = s.ResourceName.UpperFirstCharOnly();
 
@@ -60,50 +76,88 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
                 ? GetDefaultDescription(s)
                 : s.Description;
 
-            CreateEndpointFiles(s);
+            var result = generator.Generate(s);
             AnsiConsole.WriteLine();
+
+            if (!result.Success)
+            {
+                WriteErrors(result.Errors);
+                return 1;
+            }
             RadHelper.WriteTitle("Code Generated");
             RenderFileTable(s);
+            return 0;
         }
 
-        private void DoBulkImport(string importPath) 
+        private static int DoBulkImport(EndpointGenerator generator, string importPath) 
         {
-            var json = File.ReadAllText(importPath);
-            var importedSettings = JsonSerializer.Deserialize<List<GenerateEndpointSettings>>(json);
+            List<GenerateEndpointSettings>? importedSettings;
+            try
+            {
+                importedSettings = JsonSerializer.Deserialize<List<GenerateEndpointSettings>>(File.ReadAllText(importPath));
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+            {
+                WriteErrors([$"Could not read endpoint definitions from {importPath}: {ex.Message}"]);
+                return 1;
+            }
 
             if(importedSettings is null || importedSettings.Count == 0)
             {
                 RadHelper.WriteTitle($"Import Cancelled - No endpoint definitions found in {importPath}");
-                return;
+                return 0;
             }
+
+            var failed = false;
+            List<GenerateEndpointSettings> valid = [];
+            foreach (var s in importedSettings)
+            {
+                var errors = generator.Validate(s);
+                if (errors.Count == 0)
+                {
+                    valid.Add(s);
+                    continue;
+                }
+                failed = true;
+                WriteErrors(errors);
+            }
+
+            if (valid.Count == 0)
+            {
+                RadHelper.WriteTitle("Import Cancelled - No valid endpoint definitions");
+                return 1;
+            }
+
             RadHelper.WriteTitle($"Definitions Found in {importPath}");
-            RenderFileTable([.. importedSettings]);
+            RenderFileTable([.. valid]);
 
             var proceed = PromptHelper.Confirm("Proceed with generation?", true);
 
             if (!proceed)
             {
                 RadHelper.WriteTitle("Import Cancelled");
-                return;
+                return failed ? 1 : 0;
             }
-            foreach (var s in importedSettings)
+            foreach (var s in valid)
             {
-                CreateEndpointFiles(s);
+                var result = generator.Generate(s);
+                if (!result.Success)
+                {
+                    failed = true;
+                    WriteErrors(result.Errors);
+                }
             }
             AnsiConsole.WriteLine();
-            RadHelper.WriteTitle("Code Generation Complete");
+            RadHelper.WriteTitle(failed ? "Code Generation Finished With Errors" : "Code Generation Complete");
+            return failed ? 1 : 0;
         }
 
-        private void CreateEndpointFiles(GenerateEndpointSettings s)
+        private static void WriteErrors(IEnumerable<string> errors)
         {
-            EnsureEndpointDirectory(s.EndpointName);
-            GenerateEndpoint(s);
-            GenerateModels(s);
-
-            if (s.WithMapper)
+            foreach (var error in errors)
             {
-                GenerateMapper(s);
-            }             
+                AnsiConsole.MarkupLine($"[{RadHelper.Theme.Error}]{Markup.Escape(error)}[/]");
+            }
         }
 
         private static void RunWizard(GenerateEndpointSettings s)
@@ -191,64 +245,6 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
             AnsiConsole.Write(table);
         }
 
-        private static void GenerateEndpoint(GenerateEndpointSettings s)
-        {
-            var templatePath = @"Templates\Endpoint.txt".GetAssemblyRootedPath();
-
-            var formattedCode =  FileHelper
-                .GetFileAsString(templatePath)
-                .EscapeNonPlaceholderBraces()
-                .FormatTemplate(s.EndpointName, s.BaseNamepace, s.Path, s.Verb, s.Tag, s.Description);
-
-            var outputPath = Path
-                .Combine(s.EndpointName, $"{s.EndpointName}Endpoint.cs")
-                .GetCwdRootedPath();
-
-            File.WriteAllText(outputPath, formattedCode);
-        }
-
-        private static void GenerateModels(GenerateEndpointSettings s)
-        {
-            var templatePath = @"Templates\Models.txt".GetAssemblyRootedPath();
-
-            var formattedCode =  FileHelper
-                .GetFileAsString(templatePath)
-                .EscapeNonPlaceholderBraces()
-                .FormatTemplate(s.EndpointName, s.BaseNamepace);
-
-            var outputPath = Path
-                .Combine(s.EndpointName, $"{s.EndpointName}Models.cs")
-                .GetCwdRootedPath();
-
-            File.WriteAllText(outputPath, formattedCode);
-        }
-
-        private static void GenerateMapper(GenerateEndpointSettings s)
-        {
-            var templatePath = @"Templates\Mapper.txt".GetAssemblyRootedPath();
-
-            string formattedCode = FileHelper
-                .GetFileAsString(templatePath)
-                .EscapeNonPlaceholderBraces()
-                .FormatTemplate(s.EndpointName, s.BaseNamepace, s.Entity);
-
-            var outputPath = Path
-                .Combine(s.EndpointName, $"{s.EndpointName}Mapper.cs")
-                .GetCwdRootedPath();
-
-            File.WriteAllText(outputPath, formattedCode);
-        }
-
-        private void EnsureEndpointDirectory(string featureNamespace)
-        {
-            var path = Path.Combine(featureNamespace.GetCwdRootedPath());
-
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
-        }
-
         private static bool ShouldCreateAnother(GenerateEndpointSettings settings)
         {
             AnsiConsole.WriteLine();
@@ -256,20 +252,23 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
             return createAnother;
         }
 
-        private static void MaybeDumpSettings(List<GenerateEndpointSettings> s)
+        private static bool MaybeDumpSettings(EndpointGenerator generator, List<GenerateEndpointSettings> s)
         {            
             AnsiConsole.WriteLine();
             var shouldDump = PromptHelper.Confirm("Save endpoint definitions to disk for later import?", false);
 
-            if (!shouldDump) return;
+            if (!shouldDump) return true;
 
-            var json = JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true });
-            var fileName = $"{s.First().ResourceName}Endpoints.json";
-            var path = Path.Combine(fileName.GetCwdRootedPath());
-
-            File.WriteAllText(path, json);
+            var result = generator.SaveDefinitions(s);
             AnsiConsole.WriteLine(); 
-            RadHelper.WriteTitle($"Settings saved to {fileName}");
+
+            if (!result.Success)
+            {
+                WriteErrors(result.Errors);
+                return false;
+            }
+            RadHelper.WriteTitle($"Settings saved to {System.IO.Path.GetFileName(result.WrittenFiles[0])}");
+            return true;
         }
     }
 }

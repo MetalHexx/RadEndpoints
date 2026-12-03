@@ -1,6 +1,27 @@
 # RadEndpoints
 An API library bringing [REPR](https://www.apitemplatepack.com/docs/introduction/repr-pattern/)-style endpoint classes to .NET [Minimal API](https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api?view=aspnetcore-8.0&tabs=visual-studio).
 
+RadEndpoints supports .NET 10 and .NET 11.
+
+### OpenAPI Documentation
+RadEndpoints imposes no OpenAPI package on consumers. `WithDocument` is a thin wrapper over the Minimal API `WithTags` and `WithDescription` builder methods, so it works with the built-in ASP.NET Core OpenAPI generator (`Microsoft.AspNetCore.OpenApi`) and with whichever UI you choose. There is no Swagger/Swashbuckle dependency. Add `Microsoft.AspNetCore.OpenApi` (and `Scalar.AspNetCore` if you want the UI) to your API project; RadEndpoints no longer pulls an OpenAPI package in transitively. The demo API uses the built-in generator with [Scalar](https://github.com/scalar/scalar):
+
+```csharp
+builder.Services.AddRadEndpoints(typeof(Program));
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+app.MapRadEndpoints();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();                // /openapi/v1.json
+    app.MapScalarApiReference();     // /scalar  (Scalar.AspNetCore package)
+}
+```
+
+The tag and description passed to `WithDocument(tag: "Sample", desc: "Get Sample by ID")` appear on the operation in the generated document.
+
 ### Library Goals
 _Should be:_
 - Lightweight -- and easy to work with or without.
@@ -590,3 +611,18 @@ dotnet add package RadEndpoints.Testing
 
 ### Credits
 - [FastEndpoints](https://fast-endpoints.com/) -- as many of the ideas from that project inspired this one.
+
+### Versioning and local packages
+RadEndpoints, RadEndpoints.Testing and RadEndpoints.Cli share one version, the single `<Version>` in `Directory.Build.props`. Tags carry no `v` prefix, and `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every package ships a `.snupkg` and SourceLink metadata.
+
+```
+node tools/version.mjs show                      # version, tag, whether the changelog dates it
+node tools/version.mjs check                     # version, projects and changelog agree
+node tools/version.mjs bump prerelease           # or an exact version; dates the [Unreleased] section
+node tools/version.mjs release-state --json      # is this version a release that still needs publishing?
+node --test "tools/**/*.test.mjs"                # tests for the tool
+```
+
+To prove the packages the way a consumer gets them, run `pwsh tools/verify-local-feed.ps1`. It packs all three packages into `artifacts/local-feed`, runs the reference API tests against them on net11 and net10, installs the CLI from that feed, scaffolds an endpoint into a fresh web project that must build clean, and runs the benchmark once. `pwsh build-local-packages.ps1` alone packs the three packages into `local-packages/` with a `<version>.local.<timestamp>` version. Build or test the reference API against packages instead of project references with `-p:RadEndpointsSource=Package -p:RadEndpointsPackageVersion=<version>`.
+
+How a release is made is in [RELEASING.md](RELEASING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

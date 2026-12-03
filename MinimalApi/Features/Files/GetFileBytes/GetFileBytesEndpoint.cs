@@ -18,7 +18,7 @@ namespace MinimalApi.Features.Files.GetFileBytes
 
             Response = new()
             {
-                Bytes = await GetFileBytes(@$"Features\Files\_common\{fileName}"),
+                Bytes = await GetFileBytes(@$"Features/Files/_common/{fileName}"),
                 ContentType = MediaTypeNames.Image.Jpeg,
                 FileDownloadName = fileName,
                 EnableRangeProcessing = false,

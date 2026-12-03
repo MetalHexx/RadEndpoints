@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace RadEndpoints.Tests.Performance;
 
-[SimpleJob]
+// BenchmarkDotNet 0.15 does not recognise the net11.0 runtime moniker, so its default out-of-process
+// toolchain fails validation; run in-process instead.
+[InProcess]
 [MemoryDiagnoser]
 public class ApiBenchmark
 {

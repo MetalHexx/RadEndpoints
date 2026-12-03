@@ -1,4 +1,5 @@
-﻿using RadEndpoints.Cli.Helpers;
+﻿using RadEndpoints.Cli.Generation;
+using RadEndpoints.Cli.Helpers;
 using Spectre.Console.Cli;
 using System.ComponentModel;
 using System.Text.Json.Serialization;
@@ -66,7 +67,7 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
 
         [JsonIgnore]
         [Description("Endpoint creation from file")]
-        [CommandOption("-f|--file")]
+        [CommandOption("-f|--file <FILE>")]
         public string? ImportPath { get; set; }
 
         [JsonIgnore]
@@ -79,25 +80,45 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
         {
             var baseResult = base.Validate();
             if (!baseResult.Successful) return baseResult;
-            
-            Verb = Verb.UpperFirstCharOnly();
-            EndpointName = Verb.UpperFirstCharOnly();
-            ResourceName = ResourceName.UpperFirstCharOnly();
-            Entity = Entity.UpperFirstCharOnly();
-            Tag = Tag.UpperFirstCharOnly();
 
-            return ValidateVerb();
+            Normalize();
+            var errors = GetValidationErrors();
+
+            return errors.Count == 0 ? ValidationResult.Success() : ValidationResult.Error(errors[0]);
         }
 
-        private ValidationResult ValidateVerb() 
+        internal void Normalize()
         {
-            var converter = TypeDescriptor.GetConverter(typeof(SupportedVerbs));
+            Verb = (Verb ?? string.Empty).UpperFirstCharOnly();
+            ResourceName = (ResourceName ?? string.Empty).UpperFirstCharOnly();
+        }
 
-            if (!converter.IsValid(Verb))
-            {
-                return ValidationResult.Error("Invalid HTTP Verb");
-            }
-            return ValidationResult.Success();
+        /// <summary>
+        /// Checks every value that reaches generated code or an output path. Expects <see cref="Normalize"/> to have run.
+        /// </summary>
+        internal IReadOnlyList<string> GetValidationErrors()
+        {
+            List<string> errors = [];
+
+            if (!CSharpNames.IsNamespace(BaseNamepace))
+                errors.Add($"Namespace '{BaseNamepace}' must be dot-separated C# identifiers.");
+
+            if (!CSharpNames.IsIdentifier(ResourceName))
+                errors.Add($"Resource name '{ResourceName}' must be a valid C# identifier.");
+
+            if (!CSharpNames.IsIdentifier(EndpointName))
+                errors.Add($"Endpoint name '{EndpointName}' must be a valid C# identifier.");
+
+            if (WithMapper && !CSharpNames.IsDottedName(Entity))
+                errors.Add($"Entity '{Entity}' must be a C# identifier or dotted type name.");
+
+            if (string.IsNullOrEmpty(Path) || !Path.StartsWith('/'))
+                errors.Add($"Path '{Path}' must start with '/'.");
+
+            if (!Enum.TryParse<SupportedVerbs>(Verb, ignoreCase: false, out var verb) || !Enum.IsDefined(verb))
+                errors.Add($"Invalid HTTP verb '{Verb}'. Supported: {string.Join(", ", Enum.GetNames<SupportedVerbs>())}.");
+
+            return errors;
         }
 
         public GenerateEndpointSettings Clone() => new() {

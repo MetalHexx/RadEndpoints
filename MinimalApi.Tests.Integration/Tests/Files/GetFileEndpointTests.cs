@@ -9,11 +9,11 @@ namespace MinimalApi.Tests.Integration.Tests.Files
     public class GetFileEndpointTests(RadEndpointFixture f)
     {
         [Fact]
-        public async void When_Called_ReturnsFile()
+        public async Task When_Called_ReturnsFile()
         {
             //Arrange 
             var expectedFileName = "RadEndpoints.jpg";
-            var expectedBytes = await GetFileBytes(@$"Features\Files\_common\{expectedFileName}");
+            var expectedBytes = await GetFileBytes(@$"Features/Files/_common/{expectedFileName}");
 
             //Act            
             var r = await f.Client.GetAsync<GetFileEndpoint, GetFileRequest>(new GetFileRequest());

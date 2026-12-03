@@ -1,0 +1,38 @@
+<Project>
+
+  <PropertyGroup>
+    <RadAppTargetFramework Condition="'$(RadAppTargetFramework)' == ''">net11.0</RadAppTargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!-- Package mode restores the just-packed RadEndpoints packages; the committed lock files describe project references, so keep them out of the way. -->
+  <PropertyGroup Condition="'$(RadEndpointsSource)' == 'Package'">
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/package-mode.packages.lock.json</NuGetLockFilePath>
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>1.0.0-alpha.22</Version>
+    <IsPackable>false</IsPackable>
+    <Authors>William Pereira</Authors>
+    <PackageProjectUrl>https://github.com/MetalHexx/RadEndpoints</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/MetalHexx/RadEndpoints</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

@@ -7,7 +7,6 @@ namespace RadEndpoints
     {
         public static RouteHandlerBuilder WithDocument(this RouteHandlerBuilder routeBuilder, string tag, string desc) => routeBuilder
             .WithTags(tag)
-            .WithDescription(desc)
-            .WithOpenApi();
+            .WithDescription(desc);
     }
 }

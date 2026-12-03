@@ -1,0 +1,37 @@
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      microsoft-and-system:
+        patterns:
+          - Microsoft.*
+          - System.*
+        exclude-patterns:
+          - Microsoft.NET.Test.Sdk
+      test:
+        patterns:
+          - xunit*
+          - coverlet*
+          - Microsoft.NET.Test.Sdk
+          - NSubstitute
+          - AutoFixture
+          - FluentAssertions
+    ignore:
+      # Stays on 6.12.x deliberately.
+      - dependency-name: FluentAssertions
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly

@@ -20,7 +20,7 @@ namespace MinimalApi.Features.Files.GetFile
 
             Response = new GetFileResponse
             {
-                Path = GetRootedPath(@$"Features\Files\_common\{fileName}"),
+                Path = GetRootedPath(@$"Features/Files/_common/{fileName}"),
                 ContentType = MediaTypeNames.Image.Jpeg,
                 FileDownloadName = fileName,
                 LastModified = DateTimeOffset.UtcNow
