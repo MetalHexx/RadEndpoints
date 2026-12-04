@@ -16,8 +16,7 @@ History before this file is on [GitHub Releases](https://github.com/MetalHexx/Ra
 - **Debuggable packages:** symbol packages (`.snupkg`) and SourceLink repository metadata for all three packages, so debuggers can step into library source.
 - **Verifiable releases:** build provenance attestations for the packages, and a CycloneDX SBOM for each package on the GitHub Release.
 - **Automated release:** one merge releases a dated version. The release workflow builds, tests and packs it, publishes all three packages to nuget.org through trusted publishing (no API key is stored), tags the commit and creates the GitHub Release. The steps are in the repo's `release` skill (`.claude/skills/release/`).
-- **CI and dependency review:** CI builds, tests and packs every change, and reviews the dependencies of every pull request.
-- **Code scanning and updates:** CodeQL scans the C# code and the GitHub Actions workflows, and Dependabot updates NuGet packages, GitHub Actions and the .NET SDK.
+- **CI and code scanning:** every change is built, tested and packed, pull-request dependencies are reviewed, CodeQL scans the code and workflows, and Dependabot keeps packages, actions and the SDK current.
 - **Security policy:** `SECURITY.md` explains how to report a vulnerability privately through GitHub.
 
 ### Changed
