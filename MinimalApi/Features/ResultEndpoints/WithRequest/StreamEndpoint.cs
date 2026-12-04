@@ -14,7 +14,8 @@ public class StreamEndpoint : RadEndpoint<StreamRequest, StreamResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/stream/{type}");
+        Get("/api/withRequest/stream/{type}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(StreamRequest req, CancellationToken ct)

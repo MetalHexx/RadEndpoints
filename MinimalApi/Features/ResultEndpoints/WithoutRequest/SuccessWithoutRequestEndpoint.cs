@@ -10,7 +10,8 @@ public class SuccessWithoutRequestEndpoint : RadEndpointWithoutRequest<SuccessWi
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/success");
+        Get("/api/withoutRequest/success")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

@@ -64,8 +64,16 @@ namespace MinimalApi.Startup
             return app;
         }
 
-        private static string GetVersion() => Assembly.GetExecutingAssembly()
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-            .InformationalVersion ?? "0.0.0";
+        /// <summary>
+        /// The informational version without its "+commit" build metadata, so the docs show e.g. "1.0.0-alpha.22".
+        /// </summary>
+        private static string GetVersion()
+        {
+            var version = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+                .InformationalVersion ?? "0.0.0";
+            var plus = version.IndexOf('+');
+            return plus >= 0 ? version[..plus] : version;
+        }
     }
 }

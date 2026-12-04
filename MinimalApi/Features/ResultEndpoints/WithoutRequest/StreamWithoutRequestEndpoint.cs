@@ -9,7 +9,8 @@ public class StreamWithoutRequestEndpoint : RadEndpointWithoutRequest<StreamWith
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/stream");
+        Get("/api/withoutRequest/stream")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

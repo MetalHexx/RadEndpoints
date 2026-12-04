@@ -1,5 +1,5 @@
 # RadEndpoints
-An API library bringing [REPR](https://www.apitemplatepack.com/docs/introduction/repr-pattern/)-style endpoint classes to .NET [Minimal API](https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api?view=aspnetcore-8.0&tabs=visual-studio).
+An API library bringing [REPR](https://www.apitemplatepack.com/docs/introduction/repr-pattern/)-style endpoint classes to .NET [Minimal API](https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api?view=aspnetcore-11.0&tabs=visual-studio).
 
 RadEndpoints supports .NET 10 and .NET 11.
 
@@ -129,7 +129,7 @@ public class GetUserEndpoint : RadEndpoint<GetUserRequest, GetUserResponse, User
 
 **`RadEndpoint`** - Untyped base class for maximum flexibility
 
-The untyped RadEndpoint provides full control of .net Minimal API endpoint creation while still offering additional conveniences.  If you like using .NET 8+ TypedResults, or have specific requirements that don't fit the opinionated typed RadEndpoint pattern, this base class is for you.
+The untyped RadEndpoint provides full control of .net Minimal API endpoint creation while still offering additional conveniences.  If you like using .NET TypedResults, or have specific requirements that don't fit the opinionated typed RadEndpoint pattern, this base class is for you.
 ```csharp
 public class TypedResultsEndpoint : RadEndpoint
 {
@@ -488,7 +488,7 @@ See the [`CreateExampleEndpoint`](https://github.com/MetalHexx/RadEndpoints/blob
 - Strongly typed "Routeless" HttpClient extensions
 - Reduced maintenance with automatic endpoint route discovery and request model binding
 - Easy to navigate to endpoint code from test
-- Consistent and convenient response assertions for HttpResponse and [ProblemDetails](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.problemdetails?view=aspnetcore-8.0) using [FluentAssertions](https://fluentassertions.com/introduction)
+- Consistent and convenient response assertions for HttpResponse and [ProblemDetails](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.problemdetails?view=aspnetcore-11.0) using [FluentAssertions](https://fluentassertions.com/introduction)
 - Detailed exception messages so you dig less to find test issues.
 
 ```csharp
@@ -625,4 +625,4 @@ node --test "tools/**/*.test.mjs"                # tests for the tool
 
 To prove the packages the way a consumer gets them, run `pwsh tools/verify-local-feed.ps1`. It packs all three packages into `artifacts/local-feed`, runs the reference API tests against them on net11 and net10, installs the CLI from that feed, scaffolds an endpoint into a fresh web project that must build clean, and runs the benchmark once. `pwsh build-local-packages.ps1` alone packs the three packages into `local-packages/` with a `<version>.local.<timestamp>` version. Build or test the reference API against packages instead of project references with `-p:RadEndpointsSource=Package -p:RadEndpointsPackageVersion=<version>`.
 
-How a release is made is in [RELEASING.md](RELEASING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+How a release is made is in the [release skill](.claude/skills/release/SKILL.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

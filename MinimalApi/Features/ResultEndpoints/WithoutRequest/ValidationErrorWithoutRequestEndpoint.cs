@@ -9,7 +9,8 @@ public class ValidationErrorWithoutRequestEndpoint : RadEndpointWithoutRequest<V
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/validation-error");
+        Get("/api/withoutRequest/validation-error")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

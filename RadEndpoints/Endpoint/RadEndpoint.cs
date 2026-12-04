@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using System.Collections.Concurrent;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +20,7 @@ namespace RadEndpoints
 
         public abstract void Configure();
 
-        private static readonly Dictionary<Type, string> _routeCache = [];
+        private static readonly ConcurrentDictionary<Type, string> _routeCache = new();
         protected string SetRoute(string route)
         {
             _routeCache.TryAdd(GetType(), route);

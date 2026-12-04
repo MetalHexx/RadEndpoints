@@ -15,7 +15,8 @@ public class SuccessEndpoint : RadEndpoint<SuccessRequest, SuccessResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/success/{id}");
+        Get("/api/withRequest/success/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(SuccessRequest req, CancellationToken ct)

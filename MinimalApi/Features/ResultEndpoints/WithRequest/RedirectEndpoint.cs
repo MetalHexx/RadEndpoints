@@ -14,7 +14,8 @@ public class RedirectEndpoint : RadEndpoint<RedirectRequest, RedirectResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/redirect/{id}");
+        Get("/api/withRequest/redirect/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(RedirectRequest req, CancellationToken ct)

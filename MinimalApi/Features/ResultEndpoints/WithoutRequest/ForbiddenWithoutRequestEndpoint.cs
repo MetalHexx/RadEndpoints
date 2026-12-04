@@ -9,7 +9,8 @@ public class ForbiddenWithoutRequestEndpoint : RadEndpointWithoutRequest<Forbidd
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/forbidden");
+        Get("/api/withoutRequest/forbidden")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

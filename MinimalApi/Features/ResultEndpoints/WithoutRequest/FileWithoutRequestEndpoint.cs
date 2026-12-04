@@ -9,7 +9,8 @@ public class FileWithoutRequestEndpoint : RadEndpointWithoutRequest<FileWithoutR
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/file");
+        Get("/api/withoutRequest/file")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

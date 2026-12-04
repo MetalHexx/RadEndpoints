@@ -9,7 +9,8 @@ public class RedirectWithoutRequestEndpoint : RadEndpointWithoutRequest<Redirect
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/redirect");
+        Get("/api/withoutRequest/redirect")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

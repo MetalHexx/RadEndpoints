@@ -10,7 +10,8 @@ public class CreatedAtWithoutRequestEndpoint : RadEndpointWithoutRequest<Created
 {
     public override void Configure()
     {
-        Post("/api/withoutRequest/created");
+        Post("/api/withoutRequest/created")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

@@ -115,7 +115,7 @@ namespace RadEndpoints.Cli.Commands.GenerateEndpoint
             if (string.IsNullOrEmpty(Path) || !Path.StartsWith('/'))
                 errors.Add($"Path '{Path}' must start with '/'.");
 
-            if (!Enum.TryParse<SupportedVerbs>(Verb, ignoreCase: false, out var verb) || !Enum.IsDefined(verb))
+            if (!Enum.GetNames<SupportedVerbs>().Contains(Verb))
                 errors.Add($"Invalid HTTP verb '{Verb}'. Supported: {string.Join(", ", Enum.GetNames<SupportedVerbs>())}.");
 
             return errors;

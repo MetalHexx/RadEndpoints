@@ -16,7 +16,8 @@ public class ConflictEndpoint : RadEndpoint<ConflictRequest, ConflictResponse>
 {
     public override void Configure()
     {
-        Post("/api/withRequest/users");
+        Post("/api/withRequest/users")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(ConflictRequest req, CancellationToken ct)

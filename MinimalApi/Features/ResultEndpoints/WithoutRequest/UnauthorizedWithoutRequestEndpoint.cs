@@ -9,7 +9,8 @@ public class UnauthorizedWithoutRequestEndpoint : RadEndpointWithoutRequest<Unau
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/unauthorized");
+        Get("/api/withoutRequest/unauthorized")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

@@ -21,7 +21,9 @@ updates:
           - AutoFixture
           - FluentAssertions
     ignore:
-      # Stays on 6.12.x deliberately.
+      # Stays on 6.12.x deliberately: 8.x carries commercial license terms, and the
+      # RadEndpoints.Testing public assertions extend 6.x types. xunit is also pinned on purpose,
+      # to v2 (v3 is a separate migration), so review xunit major bumps by hand.
       - dependency-name: FluentAssertions
         update-types:
           - version-update:semver-major

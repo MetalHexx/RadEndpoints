@@ -78,12 +78,12 @@ describe('planRuleset', () => {
     assert.equal(plan.drift[0].kind, 'extra');
   });
 
-  it('flags a missing or different bypass actor on the tags ruleset', () => {
+  it('keeps the tags ruleset on the documented fallback: no bypass actors, update and deletion only', () => {
+    assert.deepEqual(tags.bypass_actors, []);
+    assert.deepEqual(tags.rules.map((rule) => rule.type).sort(), ['deletion', 'update']);
     const live = serverCopy(tags);
-    live.bypass_actors = [{ actor_id: 15368, actor_type: 'Integration', bypass_mode: 'pull_request' }];
-    assert.deepEqual(planRuleset(tags, live).drift.map((d) => d.path), ['bypass_actors[Integration:15368].bypass_mode']);
-    live.bypass_actors = [];
-    assert.deepEqual(planRuleset(tags, live).drift.map((d) => [d.kind, d.path]), [['missing', 'bypass_actors[Integration:15368]']]);
+    live.bypass_actors = [{ actor_id: 15368, actor_type: 'Integration', bypass_mode: 'always' }];
+    assert.deepEqual(planRuleset(tags, live).drift.map((d) => [d.kind, d.path]), [['extra', 'bypass_actors']]);
   });
 });
 
