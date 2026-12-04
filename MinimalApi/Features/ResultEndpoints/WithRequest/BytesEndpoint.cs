@@ -14,7 +14,8 @@ public class BytesEndpoint : RadEndpoint<BytesRequest, BytesResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/bytes/{size}");
+        Get("/api/withRequest/bytes/{size}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(BytesRequest req, CancellationToken ct)

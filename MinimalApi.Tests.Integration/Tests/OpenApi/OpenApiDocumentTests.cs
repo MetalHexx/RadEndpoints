@@ -39,6 +39,37 @@ namespace MinimalApi.Tests.Integration.Tests.OpenApi
         }
 
         [Fact]
+        public async Task Document_InDevelopment_TitleAndVersionOmitBuildMetadata()
+        {
+            //Act
+            var response = await f.Client.GetAsync("/openapi/v1.json");
+
+            //Assert
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var info = document.RootElement.GetProperty("info");
+            info.GetProperty("title").GetString().Should().NotContain("+");
+            info.GetProperty("version").GetString().Should().NotContain("+");
+        }
+
+        [Fact]
+        public async Task Document_InDevelopment_HasNoGenericTypeNameTags()
+        {
+            //Act
+            var response = await f.Client.GetAsync("/openapi/v1.json");
+
+            //Assert
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var tags = document.RootElement.GetProperty("paths").EnumerateObject()
+                .SelectMany(path => path.Value.EnumerateObject())
+                .Where(op => op.Value.ValueKind == JsonValueKind.Object && op.Value.TryGetProperty("tags", out _))
+                .SelectMany(op => op.Value.GetProperty("tags").EnumerateArray().Select(t => t.GetString() ?? string.Empty))
+                .ToList();
+
+            tags.Should().NotBeEmpty();
+            tags.Should().NotContain(t => t.Contains('`'));
+        }
+
+        [Fact]
         public async Task ScalarUi_InDevelopment_IsServed()
         {
             //Act

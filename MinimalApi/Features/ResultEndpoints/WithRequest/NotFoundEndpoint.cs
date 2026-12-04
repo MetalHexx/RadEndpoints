@@ -14,7 +14,8 @@ public class NotFoundEndpoint : RadEndpoint<NotFoundRequest, NotFoundResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/notfound/{id}");
+        Get("/api/withRequest/notfound/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(NotFoundRequest req, CancellationToken ct)

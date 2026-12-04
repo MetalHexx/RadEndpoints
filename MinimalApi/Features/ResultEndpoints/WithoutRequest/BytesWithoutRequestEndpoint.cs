@@ -9,7 +9,8 @@ public class BytesWithoutRequestEndpoint : RadEndpointWithoutRequest<BytesWithou
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/bytes");
+        Get("/api/withoutRequest/bytes")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

@@ -14,7 +14,8 @@ public class ProblemEndpoint : RadEndpoint<ProblemRequest, ProblemResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/problem/{id}");
+        Get("/api/withRequest/problem/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(ProblemRequest req, CancellationToken ct)

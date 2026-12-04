@@ -14,7 +14,8 @@ public class ValidationErrorEndpoint : RadEndpoint<ValidationErrorRequest, Valid
 {
     public override void Configure()
     {
-        Get("/api/withRequest/validation-error/{id}");
+        Get("/api/withRequest/validation-error/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(ValidationErrorRequest req, CancellationToken ct)

@@ -9,7 +9,8 @@ public class ProblemWithoutRequestEndpoint : RadEndpointWithoutRequest<ProblemWi
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/problem");
+        Get("/api/withoutRequest/problem")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

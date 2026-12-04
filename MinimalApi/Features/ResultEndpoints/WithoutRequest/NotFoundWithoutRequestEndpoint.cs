@@ -9,7 +9,8 @@ public class NotFoundWithoutRequestEndpoint : RadEndpointWithoutRequest<NotFound
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/notfound");
+        Get("/api/withoutRequest/notfound")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

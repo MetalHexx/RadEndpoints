@@ -9,7 +9,8 @@ public class ConflictWithoutRequestEndpoint : RadEndpointWithoutRequest<Conflict
 {
     public override void Configure()
     {
-        Get("/api/withoutRequest/conflict");
+        Get("/api/withoutRequest/conflict")
+            .WithTags("Results Without Request");
     }
 
     public override async Task Handle(CancellationToken ct)

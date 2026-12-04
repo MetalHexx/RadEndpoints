@@ -15,7 +15,8 @@ public class CreatedAtEndpoint : RadEndpoint<CreatedAtRequest, CreatedAtResponse
 {
     public override void Configure()
     {
-        Post("/api/withRequest/created/{id}");
+        Post("/api/withRequest/created/{id}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(CreatedAtRequest req, CancellationToken ct)

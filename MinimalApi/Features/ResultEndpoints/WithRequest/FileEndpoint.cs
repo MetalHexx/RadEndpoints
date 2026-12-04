@@ -14,7 +14,8 @@ public class FileEndpoint : RadEndpoint<FileRequest, FileResponse>
 {
     public override void Configure()
     {
-        Get("/api/withRequest/file/{name}");
+        Get("/api/withRequest/file/{name}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(FileRequest req, CancellationToken ct)

@@ -21,7 +21,8 @@ public class SendProblemEndpoint : RadEndpoint<SendProblemRequest, SendProblemRe
 {
     public override void Configure()
     {
-        Get("/api/withRequest/sendproblem/{type}");
+        Get("/api/withRequest/sendproblem/{type}")
+            .WithTags("Results With Request");
     }
 
     public override async Task Handle(SendProblemRequest req, CancellationToken ct)
