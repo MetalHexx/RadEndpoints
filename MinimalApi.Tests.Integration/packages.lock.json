@@ -28,12 +28,12 @@
       },
       "Microsoft.AspNetCore.Mvc.Testing": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "QFDuKQs/3A4Gc2R/H+WisrgSAWVkXEfScG6ZfCRms6W2fclkBW/AXuzJweKAwDlli9GWNkPGOyKDQUrzh88AnQ==",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "wcvf8gpxKFk8R1K9Hkwe92OkMI4Mpk/NeM+FERA05mwdVb06SSpW5MFAEN+vphut64KFz3mPxdb0K3L7FxN4OQ==",
         "dependencies": {
-          "Microsoft.AspNetCore.TestHost": "11.0.0",
-          "Microsoft.Extensions.DependencyModel": "11.0.0"
+          "Microsoft.AspNetCore.TestHost": "11.0.1",
+          "Microsoft.Extensions.DependencyModel": "11.0.1"
         }
       },
       "Microsoft.NET.Test.Sdk": {
@@ -75,8 +75,8 @@
       },
       "Microsoft.AspNetCore.TestHost": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "rveyIUtr/2aYv4J5EEZr+0+p5kXzEMYVwVr5o6Bvt3J86+uRjgKn7J2rw9uUdpGRHaVn9NqbZvhUkJOMD4N0tA=="
+        "resolved": "11.0.1",
+        "contentHash": "oMg4lTktTELd1dHdsGC5OtiImFV+h/QYhww6/Tjo8tAKcI93Za6hJlZy1JGBe9qZLZB2YaexzL2USr9wL9bYog=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -85,8 +85,8 @@
       },
       "Microsoft.Extensions.DependencyModel": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "K6M9zulTQ3OU0myKAcBb/Gbfw/aTKa3wlxyDhwfOmT7Wavoxe0lzAkeDjS5+/1dqcgGDUZtIykJIo3T4W7zKbQ=="
+        "resolved": "11.0.1",
+        "contentHash": "EsXvk6+c5Z1eINVrzV0mbKmyat6yt23K6m5jWpspmAQGOfR3iGk8MvJR5zZokt4hin4JBUXjcoVRevIXcucATg=="
       },
       "Microsoft.OpenApi": {
         "type": "Transitive",
@@ -166,7 +166,7 @@
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": "[1.23.0, )",
           "OneOf": "[3.0.271, )",
-          "RadEndpoints": "[1.0.0, )",
+          "RadEndpoints": "[1.0.0-alpha.22, )",
           "Scalar.AspNetCore": "[3.4.1, )"
         }
       },
@@ -182,7 +182,7 @@
         "dependencies": {
           "FluentAssertions": "[6.12.2, )",
           "NSubstitute": "[6.2.0, )",
-          "RadEndpoints": "[1.0.0, )"
+          "RadEndpoints": "[1.0.0-alpha.22, )"
         }
       },
       "FluentValidation": {
