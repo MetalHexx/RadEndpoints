@@ -21,7 +21,7 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="OneOf" Version="3.0.271" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.1" />
-    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console" Version="0.58.0" />
     <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
     <!-- Pinned on purpose: stays on the latest xunit v2; moving to xunit v3 is a separate migration. -->
     <PackageVersion Include="xunit" Version="2.9.3" />
